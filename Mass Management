@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMM Research Platform — Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --navy:#1B3A5C;--teal:#0F6E56;--amber:#854F0B;--purple:#3C3489;--red:#A32D2D;
+  --navy-l:#D6E8F5;--teal-l:#D4EFE6;--amber-l:#FAE8C0;--purple-l:#E5E3FC;--red-l:#F7D5D5;
+  --bg:#F0F2F5;--card:#fff;--border:#E0E0E0;--text:#1a1a1a;--sub:#666;--faint:#aaa;
+  --sb:230px;--hdr:54px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-size:13px;min-height:100vh}
+
+.login-page{display:flex;min-height:100vh;background:#1B3A5C}
+.login-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:48px;color:#fff}
+.login-brand{font-size:26px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.login-brand-icon{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.login-tagline{font-size:14px;opacity:.75;margin-bottom:32px;line-height:1.7;max-width:420px}
+.login-features{display:flex;flex-direction:column;gap:10px;max-width:400px}
+.login-feat{display:flex;align-items:center;gap:10px;font-size:13px;opacity:.85}
+.feat-dot{width:8px;height:8px;border-radius:50%;background:#5DCAA5;flex-shrink:0}
+.login-right{width:420px;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:40px;overflow-y:auto}
+.login-title{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--sub);margin-bottom:24px;line-height:1.5}
+.login-section-label{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 10px}
+.user-cards{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.user-card{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.user-card:hover{border-color:#93b8d8;background:#f7fbff}
+.user-card.selected{border-color:var(--navy);background:var(--navy-l)}
+.user-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0}
+.user-info{flex:1}
+.user-name{font-size:13px;font-weight:600;color:var(--text)}
+.user-role-label{font-size:11px;color:var(--sub);margin-top:1px}
+.role-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:auto;flex-shrink:0}
+.rb-principal{background:#FFF3E0;color:#E65100}
+.rb-researcher{background:var(--teal-l);color:var(--teal)}
+.rb-coordinator{background:var(--purple-l);color:var(--purple)}
+.rb-admin{background:var(--red-l);color:var(--red)}
+.rb-developer{background:#EDE7F6;color:#512DA8}
+.pw-wrap{margin-bottom:14px}
+.pw-label{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.pw-field{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--text);background:#fff;outline:none}
+.pw-field:focus{border-color:var(--navy)}
+.pw-hint{font-size:11px;color:var(--teal);margin-top:5px;font-weight:500}
+.login-btn{width:100%;padding:11px;background:var(--navy);color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+.login-btn:hover{background:#143050}
+.login-note{font-size:10px;color:var(--faint);text-align:center;margin-top:14px;line-height:1.6}
+.login-err{background:var(--red-l);color:var(--red);border-radius:6px;padding:8px 12px;font-size:12px;margin-bottom:12px;border:1px solid #f09595}
+
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--hdr);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;position:sticky;top:0;z-index:100}
+.tb-brand{display:flex;align-items:center;gap:8px}
+.tb-logo{width:30px;height:30px;background:var(--navy);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+.tb-name{font-weight:700;font-size:14px;color:var(--navy)}
+.tb-divider{width:1px;height:20px;background:var(--border)}
+.tb-page{font-size:12px;color:var(--sub);flex:1}
+.tb-user{display:flex;align-items:center;gap:10px;margin-left:auto}
+.tb-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff;flex-shrink:0}
+.tb-uname{font-size:12px;font-weight:600}
+.tb-urole{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700}
+.tb-signout{padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:11px;cursor:pointer;color:var(--sub)}
+.tb-signout:hover{background:var(--bg)}
+.audit-live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--teal)}
+.audit-dot{width:7px;height:7px;background:var(--teal);border-radius:50%}
+
+.app-body{display:flex;flex:1}
+.sidebar{width:var(--sb);background:var(--card);border-right:1px solid var(--border);flex-shrink:0;padding:8px 0;position:sticky;top:var(--hdr);height:calc(100vh - var(--hdr));overflow-y:auto}
+.sb-group-label{font-size:10px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.7px;padding:10px 16px 4px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;color:#444;font-size:13px;border-left:3px solid transparent;transition:all .12s}
+.sb-item:hover{background:var(--bg);color:var(--navy)}
+.sb-item.active{background:var(--navy-l);color:var(--navy);font-weight:600;border-left-color:var(--navy)}
+.sb-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-divider{height:1px;background:var(--border);margin:6px 12px}
+.sb-session{margin:8px;padding:10px 12px;background:var(--teal-l);border-radius:8px}
+.sb-session-name{font-size:12px;font-weight:600;color:var(--teal)}
+.sb-session-role{font-size:11px;color:#0F6E56;margin-top:1px}
+
+.content{flex:1;padding:22px;overflow-y:auto;max-width:100%}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.ph-left h1{font-size:19px;font-weight:700;color:var(--navy)}
+.ph-left p{font-size:12px;color:var(--sub);margin-top:3px}
+.ph-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--bg);border-radius:8px;padding:14px;text-align:center}
+.metric-val{font-size:26px;font-weight:700;color:var(--navy)}
+.metric-label{font-size:10px;color:var(--faint);margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+.metric-note{font-size:10px;color:var(--teal);margin-top:3px}
+
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+thead th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f0f0f0}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fafafa}
+td{padding:8px 12px;vertical-align:middle}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap}
+.pill-green{background:var(--teal-l);color:var(--teal)}
+.pill-amber{background:var(--amber-l);color:var(--amber)}
+.pill-red{background:var(--red-l);color:var(--red)}
+.pill-blue{background:var(--navy-l);color:var(--navy)}
+.pill-purple{background:var(--purple-l);color:var(--purple)}
+
+.btn{padding:7px 15px;border-radius:7px;border:1px solid var(--border);background:#fff;font-size:12px;cursor:pointer;color:var(--text);font-weight:500}
+.btn:hover{background:var(--bg)}
+.btn-navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-navy:hover{background:#143050}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--text);background:#fff;outline:none;width:100%}
+.fg input:focus,.fg select:focus{border-color:var(--navy)}
+.fg .hint{font-size:10px;color:var(--faint);margin-top:2px}
+.fg-full{grid-column:1/-1}
+
+.banner{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-radius:7px;font-size:12px;margin-bottom:12px;line-height:1.5}
+.banner-warn{background:var(--amber-l);color:var(--amber);border:1px solid #fac775}
+.banner-ok{background:var(--teal-l);color:var(--teal);border:1px solid #9fe1cb}
+.banner-info{background:var(--navy-l);color:var(--navy);border:1px solid #b5d4f4}
+.banner-red{background:var(--red-l);color:var(--red);border:1px solid #f09595}
+
+.access-denied{text-align:center;padding:60px 40px}
+.access-denied h2{font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px}
+.access-denied p{font-size:13px;color:var(--sub);margin-bottom:6px}
+
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 18px;font-size:12px;cursor:pointer;color:var(--faint);border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:500}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:700}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.two-col{grid-template-columns:1fr}}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:700px){.three-col{grid-template-columns:1fr}}
+
+.welcome{background:linear-gradient(135deg,#1B3A5C 0%,#0F6E56 100%);border-radius:12px;padding:24px;color:#fff;margin-bottom:14px}
+.welcome h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.welcome p{font-size:12px;opacity:.85}
+
+.arow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:11px;align-items:flex-start;flex-wrap:wrap}
+.arow-time{color:var(--faint);font-family:monospace;min-width:55px;flex-shrink:0}
+.arow-who{font-weight:700;color:var(--navy);min-width:90px;flex-shrink:0}
+.arow-what{flex:1;color:var(--text);min-width:150px}
+.arow-type{font-size:10px;padding:1px 7px;border-radius:8px;flex-shrink:0;align-self:flex-start}
+
+.ac-grid{display:grid;grid-template-columns:180px repeat(5,1fr);border:1px solid var(--border);border-radius:7px;overflow:hidden;font-size:11px;overflow-x:auto}
+.ac-hdr{background:var(--navy);color:#fff;padding:8px 6px;font-weight:700;text-align:center;font-size:10px}
+.ac-label{background:var(--bg);padding:8px 10px;font-weight:600;color:var(--text);border-bottom:1px solid var(--border);font-size:11px}
+.ac-cell{padding:8px;text-align:center;border-bottom:1px solid var(--border);border-left:1px solid var(--border)}
+.ac-y{color:var(--teal);font-weight:700;font-size:14px}
+.ac-n{color:#ddd;font-size:14px}
+
+.github-banner{background:var(--navy);color:#fff;text-align:center;padding:10px 16px;font-size:12px}
+.github-banner a{color:#5DCAA5;font-weight:700;text-decoration:none}
+.github-banner a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="github-banner">
+  LMM Research Platform — Interactive Demo &nbsp;|&nbsp;
+  <a href="https://github.com" target="_blank">View Source on GitHub</a> &nbsp;|&nbsp;
+  Built with Node.js + SQLite + Express &nbsp;|&nbsp; HIPAA-Compliant · Zero External API Costs
+</div>
+
+<div id="root"></div>
+
+<script>
+const USERS=[
+  {id:'USR-001',initials:'SC',color:'#0F6E56',name:'Dr. Sarah Chen',title:'Lead Researcher',role:'principal_researcher',roleLabel:'Principal Researcher',roleBadge:'rb-principal',username:'sarah.chen@lmm-study.org',password:'SarahResearch#2024',dept:'Body Composition Lab',access:['home','my-participants','measurements','lab-results','hunger-data','diet-records','my-reports','study-alerts'],description:'Full data entry and analysis across all research modules'},
+  {id:'USR-002',initials:'AK',color:'#1D9E75',name:'Dr. Amir Khan',title:'Research Associate',role:'researcher',roleLabel:'Research Associate',roleBadge:'rb-researcher',username:'amir.khan@lmm-study.org',password:'AmirKhan@Study24',dept:'Endocrinology Unit',access:['home','my-participants','measurements','lab-results','hunger-data','diet-records','my-reports'],description:'Data entry and viewing for assigned participants only'},
+  {id:'USR-003',initials:'ML',color:'#3C3489',name:'Maria Lopez',title:'Study Coordinator',role:'coordinator',roleLabel:'Study Coordinator',roleBadge:'rb-coordinator',username:'maria.lopez@lmm-study.org',password:'Maria!Coord2024',dept:'Clinical Coordination',access:['home','participant-schedule','enroll-participant','study-progress','my-reports','study-alerts','send-reminders'],description:'Participant scheduling, enrollment and study progress tracking'},
+  {id:'USR-004',initials:'VA',color:'#A32D2D',name:'Admin Victor',title:'System Administrator',role:'admin',roleLabel:'System Admin',roleBadge:'rb-admin',username:'victor.admin@lmm-study.org',password:'Victor@Admin#99',dept:'IT Administration',access:['home','all-participants','all-data','data-quality','manage-users','access-permissions','activity-log','system-settings','send-reminders','study-alerts','backup-status'],description:'Full system access including user management and audit logs'},
+  {id:'USR-005',initials:'AT',color:'#512DA8',name:'Aiko Tanaka',title:'Platform Developer',role:'developer',roleLabel:'Developer',roleBadge:'rb-developer',username:'aiko.tanaka@lmm-study.org',password:'Aiko$Dev!Build9',dept:'Engineering',access:['home','activity-log','data-quality','api-status','database-schema','system-settings'],description:'System health, logs and technical tools — no participant data access'}
+];
+
+const MENUS={
+  'home':{icon:'⌂',label:'Home',group:'main'},
+  'my-participants':{icon:'◉',label:'My Participants',group:'study'},
+  'all-participants':{icon:'◉',label:'All Participants',group:'study'},
+  'measurements':{icon:'▦',label:'Body Measurements',group:'study'},
+  'lab-results':{icon:'◈',label:'Lab Results',group:'study'},
+  'hunger-data':{icon:'◇',label:'Hunger & Hormones',group:'study'},
+  'diet-records':{icon:'◆',label:'Diet Records',group:'study'},
+  'all-data':{icon:'▤',label:'All Study Data',group:'study'},
+  'enroll-participant':{icon:'✚',label:'Enrol New Participant',group:'coord'},
+  'participant-schedule':{icon:'▷',label:'Appointment Schedule',group:'coord'},
+  'send-reminders':{icon:'✉',label:'Send Reminders',group:'coord'},
+  'study-progress':{icon:'◎',label:'Study Progress',group:'coord'},
+  'my-reports':{icon:'▤',label:'My Reports',group:'reports'},
+  'study-alerts':{icon:'▲',label:'Alerts & Flags',group:'reports'},
+  'data-quality':{icon:'✓',label:'Data Quality Checks',group:'admin'},
+  'manage-users':{icon:'◐',label:'Manage Team Members',group:'admin'},
+  'access-permissions':{icon:'◑',label:'Access Permissions',group:'admin'},
+  'activity-log':{icon:'☰',label:'Activity Log',group:'admin'},
+  'system-settings':{icon:'⚙',label:'System Settings',group:'admin'},
+  'backup-status':{icon:'⊞',label:'Backup Status',group:'admin'},
+  'api-status':{icon:'⌬',label:'API & Connections',group:'dev'},
+  'database-schema':{icon:'⊛',label:'Database Structure',group:'dev'},
+};
+const GROUP_LABELS={main:'Overview',study:'Research Data',coord:'Coordination',reports:'Reports & Alerts',admin:'Administration',dev:'Technical Tools'};
+
+const PARTICIPANTS=[
+  {id:'P-001',name:'M. Richards',sex:'M',age:28,ffmi:'17.1',bfp:'9.2%',arm:'Muscle Building',ea:'24.3',flag:true,status:'Active'},
+  {id:'P-002',name:'L. Santos',sex:'F',age:34,ffmi:'14.2',bfp:'17.4%',arm:'Fat Loss',ea:'22.1',flag:true,status:'Active'},
+  {id:'P-003',name:'J. Park',sex:'M',age:41,ffmi:'17.8',bfp:'10.1%',arm:'Muscle Building',ea:'31.2',flag:false,status:'Screening'},
+  {id:'P-004',name:'T. Obi',sex:'F',age:26,ffmi:'13.8',bfp:'16.8%',arm:'Muscle Building',ea:'19.4',flag:true,status:'Active'},
+  {id:'P-005',name:'R. Silva',sex:'M',age:38,ffmi:'16.9',bfp:'9.8%',arm:'Fat Loss',ea:'21.8',flag:true,status:'Active'},
+];
+
+const AUDIT=[
+  {time:'09:42',who:'Dr. Sarah Chen',what:'Viewed lab results for participant P-002 — Satiety hormones Week 0',type:'View',tc:'#1B3A5C',tb:'#D6E8F5'},
+  {time:'09:38',who:'Admin Victor',what:'Created new team member account for Maria Lopez — role: Coordinator',type:'Admin',tc:'#A32D2D',tb:'#F7D5D5'},
+  {time:'09:21',who:'Aiko Tanaka',what:'Checked API connection status — all systems OK — 145ms response',type:'System',tc:'#512DA8',tb:'#EDE7F6'},
+  {time:'08:55',who:'Dr. Sarah Chen',what:'Generated study progress report for weeks 1–6 — PDF downloaded',type:'Export',tc:'#854F0B',tb:'#FAE8C0'},
+  {time:'08:44',who:'Dr. Amir Khan',what:'Added body measurement record for participant P-001 — Week 6 visit',type:'Save',tc:'#0F6E56',tb:'#D4EFE6'},
+  {time:'08:30',who:'System',what:'Overnight data quality check completed — 1 issue found — Team notified',type:'Auto',tc:'#666',tb:'#F0F0F0'},
+];
+
+let S={user:null,view:'home',tab:0,loginErr:'',selected:null};
+
+function render(){
+  document.getElementById('root').innerHTML='';
+  document.getElementById('root').appendChild(S.user?buildApp():buildLogin());
+}
+
+function d(tag,cls,html){
+  const e=document.createElement(tag||'div');
+  if(cls)e.className=cls;
+  if(html!==undefined)(typeof html==='string'?e.innerHTML=html:e.appendChild(html));
+  return e;
+}
+function mk(tag){return document.createElement(tag);}
+function nav(v){S.view=v;S.tab=0;render();}
+
+function buildLogin(){
+  const page=d('div','login-page');
+  const left=d('div','login-left');
+  left.innerHTML=`
+    <div class="login-brand"><div class="login-brand-icon">R</div>LMM Research Platform</div>
+    <div class="login-tagline">A secure, HIPAA-compliant platform for the Low Muscle Mass &amp; Body Composition Study. Select your account below to explore your personalised view.</div>
+    <div class="login-features">
+      <div class="login-feat"><div class="feat-dot"></div>5 different user roles — each with their own menus and views</div>
+      <div class="login-feat"><div class="feat-dot"></div>All data private, encrypted and audit-logged</div>
+      <div class="login-feat"><div class="feat-dot"></div>17 automatic data quality checks built in</div>
+      <div class="login-feat"><div class="feat-dot"></div>Runs entirely free on Replit — no external API costs</div>
+      <div class="login-feat"><div class="feat-dot"></div>HIPAA compliant — Estonian X-Road data principles</div>
+    </div>`;
+  const right=d('div','login-right');
+  right.innerHTML=`<div class="login-title">Sign in to your account</div>
+    <div class="login-sub">This is a live demo. Choose any account below and sign in to explore that role's view. Each role sees different menus and data.</div>`;
+  if(S.loginErr){const err=d('div','login-err');err.textContent=S.loginErr;right.appendChild(err);}
+  right.appendChild(d('div','login-section-label',null));
+  right.lastChild.textContent='Step 1 — Choose your account';
+  const cards=d('div','user-cards');
+  USERS.forEach(u=>{
+    const card=d('div','user-card'+(S.selected===u.id?' selected':''));
+    card.onclick=()=>{S.selected=u.id;render();};
+    card.innerHTML=`<div class="user-avatar" style="background:${u.color}">${u.initials}</div>
+      <div class="user-info"><div class="user-name">${u.name}</div><div class="user-role-label">${u.title} · ${u.dept}</div></div>
+      <span class="role-badge ${u.roleBadge}">${u.roleLabel}</span>`;
+    cards.appendChild(card);
+  });
+  right.appendChild(cards);
+  const lbl2=d('div','login-section-label');lbl2.textContent='Step 2 — Enter password';
+  right.appendChild(lbl2);
+  const pwWrap=d('div','pw-wrap');
+  const pw=mk('input');pw.type='password';pw.className='pw-field';pw.placeholder='Enter password';pw.id='pwf';
+  pwWrap.appendChild(pw);
+  if(S.selected){
+    const u=USERS.find(x=>x.id===S.selected);
+    const hint=d('div','pw-hint');hint.textContent='Demo password: '+u.password;
+    pwWrap.appendChild(hint);
+  }
+  right.appendChild(pwWrap);
+  const btn=mk('button');btn.className='login-btn';btn.textContent='Sign In';
+  btn.onclick=()=>{
+    const u=USERS.find(x=>x.id===S.selected);
+    const pw=document.getElementById('pwf').value;
+    if(!u){S.loginErr='Please choose an account first.';render();return;}
+    if(pw!==u.password){S.loginErr='Incorrect password. Check the hint above and try again.';render();return;}
+    S.user=u;S.view='home';S.loginErr='';render();
+  };
+  right.appendChild(btn);
+  const note=d('div','login-note');
+  note.innerHTML='HIPAA compliant &nbsp;·&nbsp; All access logged &nbsp;·&nbsp; Estonian X-Road principles &nbsp;·&nbsp; Zero external API costs';
+  right.appendChild(note);
+  page.append(left,right);
+  return page;
+}
+
+function buildApp(){
+  const shell=d('div','shell');
+  shell.appendChild(buildTopbar());
+  const body=d('div','app-body');
+  body.appendChild(buildSidebar());
+  const content=d('div','content');
+  content.appendChild(buildContent());
+  body.appendChild(content);
+  shell.appendChild(body);
+  return shell;
+}
+
+function buildTopbar(){
+  const tb=d('div','topbar');
+  tb.innerHTML=`
+    <div class="tb-brand"><div class="tb-logo">R</div><span class="tb-name">LMM Research Platform</span></div>
+    <div class="tb-divider"></div>
+    <div class="tb-page">${MENUS[S.view]?.label||'Home'}</div>
+    <div class="tb-user">
+      <span class="audit-live"><span class="audit-dot"></span> Audit ON</span>
+      <div class="tb-av" style="background:${S.user.color}">${S.user.initials}</div>
+      <span class="tb-uname">${S.user.name.split(' ').pop()}</span>
+      <span class="tb-urole ${S.user.roleBadge}">${S.user.roleLabel}</span>
+      <button class="tb-signout" id="signout-btn">Sign out</button>
+    </div>`;
+  tb.querySelector('#signout-btn').onclick=()=>{S.user=null;S.selected=null;S.loginErr='';render();};
+  return tb;
+}
+
+function buildSidebar(){
+  const sb=d('div','sidebar');
+  sb.innerHTML=`<div class="sb-session"><div class="sb-session-name">${S.user.name}</div><div class="sb-session-role">${S.user.roleLabel}</div></div>`;
+  const groups={};
+  S.user.access.forEach(key=>{const m=MENUS[key];if(!m)return;if(!groups[m.group])groups[m.group]=[];groups[m.group].push({key,...m});});
+  Object.entries(groups).forEach(([grp,items])=>{
+    const lbl=d('div','sb-group-label');lbl.textContent=GROUP_LABELS[grp]||grp;sb.appendChild(lbl);
+    items.forEach(item=>{
+      const si=d('div','sb-item'+(S.view===item.key?' active':''));
+      si.innerHTML=`<span class="sb-icon">${item.icon}</span><span>${item.label}</span>`;
+      si.onclick=()=>nav(item.key);
+      sb.appendChild(si);
+    });
+    sb.appendChild(d('div','sb-divider'));
+  });
+  return sb;
+}
+
+function buildContent(){
+  if(!S.user.access.includes(S.view))return buildDenied();
+  const map={
+    'home':buildHome,'my-participants':buildParticipants,'all-participants':buildParticipants,
+    'measurements':buildMeasurements,'lab-results':buildLabResults,'hunger-data':buildHungerData,
+    'diet-records':buildDietRecords,'all-data':buildParticipants,
+    'enroll-participant':buildEnroll,'participant-schedule':buildSchedule,
+    'send-reminders':buildReminders,'study-progress':buildProgress,
+    'my-reports':buildReports,'study-alerts':buildAlerts,
+    'data-quality':buildDataQuality,'manage-users':buildManageUsers,
+    'access-permissions':buildPermissions,'activity-log':buildActivityLog,
+    'system-settings':buildSystemSettings,'backup-status':buildBackup,
+    'api-status':buildApiStatus,'database-schema':buildDbSchema,
+  };
+  return (map[S.view]||buildHome)();
+}
+
+function ph(title,sub,btns=[]){
+  const h=d('div','ph');
+  h.innerHTML=`<div class="ph-left"><h1>${title}</h1><p>${sub}</p></div>`;
+  if(btns.length){const ba=d('div','ph-actions');btns.forEach(b=>{const btn=mk('button');btn.className='btn '+b.cls;btn.textContent=b.label;if(b.fn)btn.onclick=b.fn;ba.appendChild(btn);});h.appendChild(ba);}
+  return h;
+}
+function banner(type,msg){const b=d('div','banner '+type);b.textContent=msg;return b;}
+function metrics(items){
+  const g=d('div','metrics');
+  items.forEach(m=>{g.innerHTML+=`<div class="metric"><div class="metric-val">${m.v}</div><div class="metric-label">${m.l}</div><div class="metric-note">${m.n}</div></div>`;});
+  return g;
+}
+function pill(text,cls){return `<span class="pill ${cls}">${text}</span>`;}
+function pTable(rows){
+  const w=d('div','tbl-wrap');
+  w.innerHTML=`<table><thead><tr>${['ID','Name','Sex','Age','Muscle Index','Body Fat','Study Group','Energy Level','Low Energy?','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(p=>`<tr><td style="font-family:monospace;font-size:11px">${p.id}</td><td>${p.name}</td><td>${p.sex}</td><td>${p.age}</td><td>${p.ffmi}</td><td>${p.bfp}</td><td>${pill(p.arm,p.arm.includes('Muscle')?'pill-green':'pill-amber')}</td><td>${p.ea} kcal/kg</td><td>${pill(p.flag?'Yes — Review':'No',p.flag?'pill-red':'pill-green')}</td><td>${pill(p.status,p.status==='Active'?'pill-green':'pill-blue')}</td></tr>`).join('')}</tbody></table>`;
+  return w;
+}
+function tabs(labels){
+  const t=d('div','tabs');
+  labels.forEach((l,i)=>{const tab=d('span','tab'+(S.tab===i?' active':''));tab.textContent=l;tab.onclick=()=>{S.tab=i;render();};t.appendChild(tab);});
+  return t;
+}
+function frow(items){const r=d('div','');r.style.cssText='display:flex;gap:8px;margin-top:14px';items.forEach(b=>{const btn=mk('button');btn.className='btn '+b.cls;btn.textContent=b.label;r.appendChild(btn);});return r;}
+
+function buildHome(){
+  const c=d('div','');
+  const w=d('div','welcome');w.innerHTML=`<h2>Welcome back, ${S.user.name.split(' ')[1]||S.user.name}</h2><p>${S.user.description}</p>`;c.appendChild(w);
+  c.appendChild(banner('banner-ok','Today\'s data quality check passed. All records are in good shape.'));
+  const role=S.user.role;
+  const md=role==='coordinator'?[{v:'5',l:'Appointments Today',n:'2 pending'},{v:'12',l:'Active Participants',n:'All enrolled'},{v:'3',l:'Reminders Sent',n:'This week'},{v:'1',l:'New Enrolment',n:'This month'}]:role==='admin'?[{v:'5',l:'Team Members',n:'All active'},{v:'12',l:'Study Participants',n:'Enrolled'},{v:'3',l:'Open Alerts',n:'Need review'},{v:'100%',l:'Backup Status',n:'Up to date'}]:role==='developer'?[{v:'99.9%',l:'System Uptime',n:'Last 30 days'},{v:'142ms',l:'Avg Response',n:'API latency'},{v:'0',l:'System Errors',n:'Last 24 hours'},{v:'34',l:'Records Today',n:'Written'}]:[{v:'5',l:'My Participants',n:'All active'},{v:'3',l:'Alerts',n:'Need attention'},{v:'12w',l:'Study Duration',n:'In progress'},{v:'T6',l:'Current Visit',n:'6-week check'}];
+  c.appendChild(metrics(md));
+  const two=d('div','two-col');
+  const left=d('div','card');left.innerHTML='<div class="card-title">Quick access</div>';
+  S.user.access.slice(1,6).forEach(key=>{const m=MENUS[key];if(!m)return;const row=d('div','');row.style.cssText='display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5;cursor:pointer';row.innerHTML=`<span style="font-size:13px">${m.icon}</span><span style="font-size:13px">${m.label}</span><span style="margin-left:auto;font-size:11px;color:#aaa">Open →</span>`;row.onclick=()=>nav(key);left.appendChild(row);});
+  const right=d('div','card');right.innerHTML=`<div class="card-title">Your account</div><table style="width:100%;font-size:12px"><tr><td style="color:#888;padding:5px 0;width:100px">Name</td><td style="font-weight:600">${S.user.name}</td></tr><tr><td style="color:#888;padding:5px 0">Email</td><td style="font-family:monospace;font-size:11px">${S.user.username}</td></tr><tr><td style="color:#888;padding:5px 0">Role</td><td>${pill(S.user.roleLabel,S.user.roleBadge.replace('rb-','pill-').replace('principal','green').replace('researcher','green').replace('coordinator','purple').replace('admin','red').replace('developer','purple'))}</td></tr><tr><td style="color:#888;padding:5px 0">Department</td><td>${S.user.dept}</td></tr><tr><td style="color:#888;padding:5px 0">MFA</td><td>${pill('Enabled','pill-green')}</td></tr></table>`;
+  two.append(left,right);c.appendChild(two);
+  return c;
+}
+
+function buildParticipants(){
+  const all=S.view==='all-participants'||S.view==='all-data';
+  const c=d('div','');
+  c.appendChild(ph(all?'All Participants':'My Participants',all?'Complete list across the full study':'Participants assigned to your section'));
+  if(all)c.appendChild(banner('banner-warn','You are viewing all participants. This view is logged as required by HIPAA.'));
+  c.appendChild(pTable(PARTICIPANTS));return c;
+}
+
+function buildMeasurements(){
+  const c=d('div','');c.appendChild(ph('Body Measurements','Record weight, muscle mass and body fat readings per visit'));
+  c.appendChild(banner('banner-info','All measurements are automatically checked when saved. Values outside the expected range are flagged for your review.'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Record a new measurement</div>';
+  const g=d('div','fgrid');
+  [['Participant','select-p'],['Visit Number','select-v'],['Date of Visit','date'],['Body Weight (kg)','number'],['Height (cm)','number'],['Body Fat Reading (%)','number'],['Muscle Mass Reading (kg)','number'],['Measurement Method','select-m']].forEach(([lbl,type])=>{
+    const fg=d('div','fg');fg.innerHTML=`<label>${lbl}</label>`;
+    if(type==='select-p'){fg.innerHTML+=`<select>${PARTICIPANTS.map(p=>`<option>${p.name} (${p.id})</option>`).join('')}</select>`;}
+    else if(type==='select-v'){fg.innerHTML+=`<select><option>Visit 1 — Baseline (Week 0)</option><option>Visit 2 — Midpoint (Week 6)</option><option>Visit 3 — Final (Week 12)</option></select>`;}
+    else if(type==='select-m'){fg.innerHTML+=`<select><option>DEXA Scan (preferred)</option><option>Body Impedance Scale (BIA)</option></select>`;}
+    else{fg.innerHTML+=`<input type="${type}" ${type==='date'?'value="'+new Date().toISOString().slice(0,10)+'"':'placeholder="Enter value"}>`;}
+    g.appendChild(fg);
+  });
+  card.appendChild(g);card.appendChild(frow([{label:'Save Measurement',cls:'btn-navy'},{label:'Clear',cls:'btn'}]));c.appendChild(card);return c;
+}
+
+function buildLabResults(){
+  const c=d('div','');c.appendChild(ph('Lab Results','Blood test results — hormones and metabolic markers'));
+  c.appendChild(tabs(['Hunger Hormones','Metabolic Panel','Energy Level','Muscle Hormones']));
+  const card=d('div','card');
+  if(S.tab===0){
+    card.innerHTML='<div class="card-title">Hunger hormone results — fasting blood draw</div>';
+    const g=d('div','fgrid');
+    [['Participant','select-p'],['Visit','select-v'],['Draw Date','date'],['Leptin — Fullness Hormone (ng/mL)','number'],['Ghrelin — Hunger Hormone (pg/mL)','number'],['Satiety Index (calculated automatically)','text'],['GLP-1 — Fullness Signal (pmol/L)','number'],['PYY — Gut Satiety (pmol/L)','number']].forEach(([lbl,type])=>{
+      const fg=d('div','fg');fg.innerHTML=`<label>${lbl}</label>`;
+      if(type==='select-p')fg.innerHTML+=`<select>${PARTICIPANTS.map(p=>`<option>${p.name}</option>`).join('')}</select>`;
+      else if(type==='select-v')fg.innerHTML+=`<select><option>Visit 1 — Week 0</option><option>Visit 2 — Week 6</option><option>Visit 3 — Week 12</option></select>`;
+      else if(lbl.includes('Satiety Index'))fg.innerHTML+=`<input type="text" placeholder="Auto-calculated" readonly style="background:#f5f5f5">`;
+      else fg.innerHTML+=`<input type="${type}" ${type==='date'?'value="'+new Date().toISOString().slice(0,10)+'"':''}>`;
+      g.appendChild(fg);
+    });
+    card.appendChild(g);
+    card.appendChild(banner('banner-warn','Important: Blood must be drawn after fasting for at least 12 hours.'));
+    card.appendChild(frow([{label:'Save Results',cls:'btn-navy'},{label:'Clear',cls:'btn'}]));
+  } else {card.innerHTML='<div class="card-title">Select a tab above to enter results</div><p style="color:#888;padding:16px 0">Use the tabs to navigate between result types.</p>';}
+  c.appendChild(card);return c;
+}
+
+function buildHungerData(){
+  const c=d('div','');c.appendChild(ph('Hunger & Hormones','Satiety scores, appetite ratings and hormone summary'));
+  c.appendChild(banner('banner-info','This page shows the key hunger and fullness data. Low scores before the muscle-building programme, improving scores after.'));
+  const w=d('div','tbl-wrap');
+  w.innerHTML=`<table><thead><tr>${['Participant','Group','Visit','Hunger /100','Fullness /100','Satiety Index','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${[
+    {n:'M. Richards',g:'Muscle Building',v:'Week 0',h:74,f:28,si:'0.0047',ok:false},
+    {n:'L. Santos',g:'Fat Loss',v:'Week 0',h:82,f:18,si:'0.0022',ok:false},
+    {n:'T. Obi',g:'Muscle Building',v:'Week 0',h:78,f:22,si:'0.0032',ok:false},
+    {n:'M. Richards',g:'Muscle Building',v:'Week 6',h:61,f:41,si:'0.0071',ok:true},
+    {n:'L. Santos',g:'Fat Loss',v:'Week 6',h:85,f:14,si:'0.0018',ok:false},
+  ].map(r=>`<tr><td>${r.n}</td><td>${pill(r.g,r.g.includes('Muscle')?'pill-green':'pill-amber')}</td><td>${r.v}</td><td>${r.h}/100</td><td>${r.f}/100</td><td>${r.si}</td><td>${pill(r.ok?'Improving':'Low — Review',r.ok?'pill-amber':'pill-red')}</td></tr>`).join('')}</tbody></table>`;
+  c.appendChild(w);return c;
+}
+
+function buildDietRecords(){
+  const c=d('div','');c.appendChild(ph('Diet Records','3-day food diary — energy, protein and meal timing'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Add diet record for a participant</div>';
+  const g=d('div','fgrid');
+  [['Participant','select-p'],['Visit Period','select-v'],['Average Daily Calories (kcal)','number'],['Daily Protein (grams per kg body weight)','number'],['Average Protein per Meal (grams)','number'],['Calories Burned Through Exercise (daily avg)','number']].forEach(([lbl,type])=>{
+    const fg=d('div','fg');fg.innerHTML=`<label>${lbl}</label>`;
+    if(type==='select-p')fg.innerHTML+=`<select>${PARTICIPANTS.map(p=>`<option>${p.name}</option>`).join('')}</select>`;
+    else if(type==='select-v')fg.innerHTML+=`<select><option>Week 0 Baseline</option><option>Week 6 Midpoint</option><option>Week 12 Final</option></select>`;
+    else fg.innerHTML+=`<input type="number">`;
+    g.appendChild(fg);
+  });
+  card.appendChild(g);
+  card.appendChild(banner('banner-warn','Tip: At least 2.5g of leucine per meal is needed to trigger muscle protein synthesis. Total protein alone is not enough — the timing matters.'));
+  card.appendChild(frow([{label:'Save Record',cls:'btn-navy'},{label:'Clear',cls:'btn'}]));
+  c.appendChild(card);return c;
+}
+
+function buildEnroll(){
+  const c=d('div','');c.appendChild(ph('Enrol New Participant','Add a new person to the study — all fields required'));
+  c.appendChild(banner('banner-info','Before enrolling, confirm: age 18–65, not pregnant, no thyroid medication, not training more than 15 hours per week.'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Participant details</div>';
+  const g=d('div','fgrid');
+  [['First Name','text'],['Last Name','text'],['Date of Birth','date'],['Biological Sex','select-sex'],['Ethnicity','select-eth'],['Height (cm)','number'],['Weight (kg)','number'],['Contact Email','email'],['GP / Doctor Name','text'],['Study Group Assignment','select-grp'],['Date of Enrolment','date']].forEach(([lbl,type])=>{
+    const fg=d('div','fg');fg.innerHTML=`<label>${lbl}</label>`;
+    if(type==='select-sex')fg.innerHTML+=`<select><option>Male</option><option>Female</option></select>`;
+    else if(type==='select-eth')fg.innerHTML+=`<select><option>Asian</option><option>Black</option><option>Hispanic</option><option>White</option><option>Other</option></select>`;
+    else if(type==='select-grp')fg.innerHTML+=`<select><option>Muscle Building Programme</option><option>Fat Loss Programme</option></select>`;
+    else fg.innerHTML+=`<input type="${type}" ${type==='date'?'value="'+new Date().toISOString().slice(0,10)+'"':''}>`;
+    g.appendChild(fg);
+  });
+  card.appendChild(g);card.appendChild(frow([{label:'Enrol Participant',cls:'btn-navy'},{label:'Clear Form',cls:'btn'}]));c.appendChild(card);return c;
+}
+
+function buildSchedule(){
+  const c=d('div','');c.appendChild(ph('Appointment Schedule','Upcoming visits, lab draws and check-ins'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">This week\'s appointments</div>';
+  const w=d('div','tbl-wrap');
+  w.innerHTML=`<table><thead><tr>${['Date','Time','Participant','Visit Type','Location','Confirmed'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${[
+    {date:'Mon 7 Apr',time:'09:00',name:'M. Richards',type:'DEXA Scan — Week 6',loc:'Imaging Suite B',c:true},
+    {date:'Mon 7 Apr',time:'11:30',name:'L. Santos',type:'Blood Draw — Week 6',loc:'Clinical Lab',c:true},
+    {date:'Tue 8 Apr',time:'09:30',name:'T. Obi',type:'DEXA Scan — Week 6',loc:'Imaging Suite B',c:false},
+    {date:'Wed 9 Apr',time:'14:00',name:'R. Silva',type:'Blood Draw — Week 6',loc:'Clinical Lab',c:true},
+    {date:'Thu 10 Apr',time:'10:00',name:'J. Park',type:'Screening Visit',loc:'Clinic Room 3',c:false},
+  ].map(r=>`<tr><td>${r.date}</td><td>${r.time}</td><td>${r.name}</td><td>${r.type}</td><td>${r.loc}</td><td>${pill(r.c?'Confirmed':'Pending',r.c?'pill-green':'pill-amber')}</td></tr>`).join('')}</tbody></table>`;
+  card.appendChild(w);c.appendChild(card);return c;
+}
+
+function buildReminders(){
+  const c=d('div','');c.appendChild(ph('Send Reminders','Email reminders to participants for upcoming visits'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Send appointment reminder</div>';
+  const g=d('div','fgrid');
+  [['Send to','select-r'],['Reminder Type','select-t'],['Appointment Date','date'],['Appointment Time','time'],['Location','text']].forEach(([lbl,type])=>{
+    const fg=d('div','fg');fg.innerHTML=`<label>${lbl}</label>`;
+    if(type==='select-r')fg.innerHTML+=`<select><option>All participants (5)</option>${PARTICIPANTS.map(p=>`<option>${p.name} only</option>`).join('')}</select>`;
+    else if(type==='select-t')fg.innerHTML+=`<select><option>Upcoming appointment reminder</option><option>Blood draw preparation instructions</option><option>Study update newsletter</option><option>Please complete your food diary</option></select>`;
+    else fg.innerHTML+=`<input type="${type}" ${type==='date'?'value="'+new Date().toISOString().slice(0,10)+'"':''}>`;
+    g.appendChild(fg);
+  });
+  const msgFg=d('div','fg fg-full');msgFg.innerHTML=`<label>Additional message (optional)</label><textarea rows="3" style="padding:8px;border:1px solid #e0e0e0;border-radius:6px;font-size:13px;width:100%"></textarea>`;
+  g.appendChild(msgFg);
+  card.appendChild(g);card.appendChild(frow([{label:'Send Reminder',cls:'btn-navy'},{label:'Preview',cls:'btn'}]));c.appendChild(card);return c;
+}
+
+function buildProgress(){
+  const c=d('div','');c.appendChild(ph('Study Progress','Overall completion status across all visits and participants'));
+  c.appendChild(metrics([{v:'12',l:'Target Participants',n:'For full study'},{v:'5',l:'Currently Enrolled',n:'42% of target'},{v:'Week 6',l:'Current Study Point',n:'Of 12 weeks'},{v:'87%',l:'Visit Completion',n:'Across all enrolled'}]));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Visit completion per participant</div>';
+  const w=d('div','tbl-wrap');
+  w.innerHTML=`<table><thead><tr>${['Participant','Study Group','Week 0 (Baseline)','Week 6 (Mid)','Week 12 (Final)','Overall'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${[
+    {n:'M. Richards',g:'Muscle Building',v0:true,v6:true,v12:false},
+    {n:'L. Santos',g:'Fat Loss',v0:true,v6:true,v12:false},
+    {n:'J. Park',g:'Muscle Building',v0:true,v6:false,v12:false},
+    {n:'T. Obi',g:'Muscle Building',v0:true,v6:false,v12:false},
+    {n:'R. Silva',g:'Fat Loss',v0:true,v6:true,v12:false},
+  ].map(r=>{const done=[r.v0,r.v6,r.v12].filter(Boolean).length;return`<tr><td>${r.n}</td><td>${pill(r.g,r.g.includes('Muscle')?'pill-green':'pill-amber')}</td>${[r.v0,r.v6,r.v12].map(v=>`<td>${pill(v?'Done':'Pending',v?'pill-green':'pill-amber')}</td>`).join('')}<td>${pill(Math.round(done/3*100)+'%',done===3?'pill-green':done===2?'pill-amber':'pill-blue')}</td></tr>`}).join('')}</tbody></table>`;
+  card.appendChild(w);c.appendChild(card);return c;
+}
+
+function buildReports(){
+  const c=d('div','');c.appendChild(ph('My Reports','Download and view your available study reports'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Available reports</div>';
+  [{title:'Hunger & Fullness Scores — Week 0 to Week 6',desc:'Compares participant hunger ratings and hormone levels across both study groups.',ready:true},{title:'Energy Availability Summary — All Participants',desc:'Energy levels relative to muscle mass. Flags anyone in the low-energy danger zone.',ready:true},{title:'Data Completeness Report',desc:'Which visits and measurements have been recorded, and which are still outstanding.',ready:true},{title:'Final Study Report — Weeks 0 to 12',desc:'Full outcome report. Available after week 12 data collection is complete.',ready:false}].forEach(r=>{
+    const row=d('div','');row.style.cssText='display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid #f5f5f5;flex-wrap:wrap';
+    row.innerHTML=`<div style="flex:1;min-width:150px"><div style="font-size:13px;font-weight:600;margin-bottom:3px">${r.title}</div><div style="font-size:11px;color:#888">${r.desc}</div></div>${pill(r.ready?'Ready':'Not yet available',r.ready?'pill-green':'pill-amber')}<button class="btn btn-sm" ${r.ready?'':'disabled style="opacity:.4"'}>Download PDF</button>`;
+    card.appendChild(row);
+  });
+  c.appendChild(card);return c;
+}
+
+function buildAlerts(){
+  const c=d('div','');c.appendChild(ph('Alerts & Flags','Issues that need your attention'));
+  c.appendChild(banner('banner-red','Participant L. Santos: Energy level very low (19.4 kcal/kg). Below the safe threshold. Please review with the PI before continuing the Fat Loss programme.'));
+  c.appendChild(banner('banner-warn','Energy data for P-002 and P-004 does not match across two records. Please re-check the food diary entries for Week 6.'));
+  c.appendChild(banner('banner-warn','Appointment reminder for J. Park (Week 6 visit) has not been confirmed. Follow up needed.'));
+  return c;
+}
+
+function buildDataQuality(){
+  const c=d('div','');c.appendChild(ph('Data Quality Checks','17 automatic checks that run on all records to catch errors'));
+  c.appendChild(banner('banner-ok','Last full check: Today at 08:30. Most checks passed. 3 issues need your attention.'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Check results — all 17 validation rules</div>';
+  [{id:'V01',name:'Energy level — diet record vs calculated value',sev:'Must fix',p:4,w:0,f:1},{id:'V02',name:'Body composition computed columns correct',sev:'Must fix',p:5,w:0,f:0},{id:'V03',name:'Visit dates in correct order (Week 0 before Week 6)',sev:'Must fix',p:5,w:0,f:0},{id:'V04',name:'Same measurement method used throughout (DEXA or BIA)',sev:'Must fix',p:5,w:0,f:0},{id:'V05',name:'Body fat readings within expected range for sex',sev:'Must fix',p:4,w:1,f:0},{id:'V06',name:'Blood sample processed within 30 minutes of draw',sev:'Must fix',p:4,w:0,f:1},{id:'V07',name:'Metabolic rate reading valid (correct breathing test)',sev:'Must fix',p:5,w:0,f:0},{id:'V08',name:'Fasting confirmed before blood draw',sev:'Important',p:4,w:1,f:0},{id:'V09',name:'Participant meets all inclusion criteria',sev:'Must fix',p:5,w:0,f:0},{id:'V10',name:'Nitrogen balance within normal range',sev:'Important',p:5,w:0,f:0},{id:'V11',name:'Satiety index not dangerously low',sev:'Important',p:4,w:1,f:0},{id:'V12',name:'Post-meal blood draw at correct time (120 min)',sev:'Check',p:3,w:2,f:0},{id:'V13',name:'Appetite score based on enough daily readings',sev:'Check',p:4,w:1,f:0},{id:'V14',name:'IL-6 not affected by inflammation',sev:'Check',p:4,w:0,f:0},{id:'V15',name:'Energy level not dangerously low (RED-S risk)',sev:'Important',p:3,w:1,f:0},{id:'V16',name:'No duplicate visit records',sev:'Must fix',p:5,w:0,f:0},{id:'V17',name:'Missing mid-visit flagged before final analysis',sev:'Check',p:5,w:0,f:0}].forEach(r=>{
+    const row=d('div','');row.style.cssText='display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5;font-size:12px;flex-wrap:wrap';
+    row.innerHTML=`<span style="font-family:monospace;color:#666;font-size:10px;min-width:28px">${r.id}</span><span style="flex:1;min-width:120px">${r.name}</span>${pill(r.sev,r.sev==='Must fix'?'pill-red':r.sev==='Important'?'pill-amber':'pill-blue')}<span style="color:var(--teal);font-weight:700;font-size:11px">${r.p} OK</span><span style="color:#854F0B;font-weight:700;font-size:11px">${r.w} warn</span><span style="color:var(--red);font-weight:700;font-size:11px">${r.f} fail</span><button class="btn btn-sm ${r.f>0?'btn-red':''}">${r.f>0?'Fix Now':'View'}</button>`;
+    card.appendChild(row);
+  });
+  c.appendChild(card);return c;
+}
+
+function buildManageUsers(){
+  const c=d('div','');c.appendChild(ph('Manage Team Members','Add, edit or remove people who have access to this platform',[{label:'+ Add Team Member',cls:'btn-navy'}]));
+  const w=d('div','tbl-wrap');
+  w.innerHTML=`<table><thead><tr>${['Name','Email','Role','Department','Two-Factor Login','Status','Actions'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${USERS.map(u=>`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="user-avatar" style="background:${u.color};width:28px;height:28px;font-size:10px">${u.initials}</div><div><div style="font-weight:600;font-size:12px">${u.name}</div><div style="font-size:10px;color:#888">${u.title}</div></div></div></td><td style="font-family:monospace;font-size:11px;color:#666">${u.username}</td><td>${pill(u.roleLabel,u.roleBadge.replace('rb-','pill-').replace('principal','green').replace('researcher','green').replace('coordinator','purple').replace('admin','red').replace('developer','purple'))}</td><td>${u.dept}</td><td>${pill('Enabled','pill-green')}</td><td>${pill('Active','pill-green')}</td><td><button class="btn btn-sm">Edit</button> <button class="btn btn-sm" style="color:var(--red)">Remove</button></td></tr>`).join('')}</tbody></table>`;
+  c.appendChild(w);return c;
+}
+
+function buildPermissions(){
+  const c=d('div','');c.appendChild(ph('Access Permissions','Who can see and do what across the platform'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Permissions by role</div>';
+  const g=d('div','ac-grid');
+  ['Section','Principal Researcher','Research Associate','Coordinator','Admin','Developer'].forEach((h,i)=>{const e=d('div','ac-hdr');e.textContent=h;if(i===0)e.style.textAlign='left';g.appendChild(e);});
+  [['Home & Overview','Y','Y','Y','Y','Y'],['My Participants','Y','Y','N','Y','N'],['All Participants','N','N','N','Y','N'],['Body Measurements','Y','Y','N','Y','N'],['Lab Results','Y','Y','N','Y','N'],['Hunger & Hormones','Y','Y','N','Y','N'],['Diet Records','Y','Y','N','Y','N'],['Enrol New Participant','N','N','Y','Y','N'],['Appointment Schedule','N','N','Y','Y','N'],['Send Reminders','N','N','Y','Y','N'],['Reports','Y','Y','Y','Y','N'],['Alerts & Flags','Y','N','Y','Y','N'],['Data Quality Checks','N','N','N','Y','Y'],['Manage Team Members','N','N','N','Y','N'],['Activity Log','N','N','N','Y','Y'],['System Settings','N','N','N','Y','Y'],['API & Connections','N','N','N','N','Y'],['Database Structure','N','N','N','N','Y']].forEach((r,ri)=>{
+    r.forEach((v,ci)=>{
+      const e=d('div',ci===0?'ac-label':'ac-cell');
+      if(ci===0)e.textContent=v;
+      else e.innerHTML=`<span class="${v==='Y'?'ac-y':'ac-n'}">${v==='Y'?'✓':'—'}</span>`;
+      if(ri===17)e.style.borderBottom='none';
+      g.appendChild(e);
+    });
+  });
+  card.appendChild(g);c.appendChild(card);return c;
+}
+
+function buildActivityLog(){
+  const c=d('div','');c.appendChild(ph('Activity Log','Every action taken in this platform — required by health data privacy law'));
+  c.appendChild(banner('banner-info','This log records who accessed what and when. It cannot be deleted or changed. Kept for at least 6 years as required by HIPAA.'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Recent activity — today</div>';
+  AUDIT.forEach(e=>{const row=d('div','arow');row.innerHTML=`<span class="arow-time">${e.time}</span><span class="arow-who">${e.who}</span><span class="arow-what">${e.what}</span><span class="arow-type" style="background:${e.tb};color:${e.tc}">${e.type}</span>`;card.appendChild(row);});
+  c.appendChild(card);return c;
+}
+
+function buildSystemSettings(){
+  const c=d('div','');c.appendChild(ph('System Settings','Platform configuration and security settings'));
+  const two=d('div','two-col');
+  [{title:'Security Settings',items:[['Login security','Two-factor authentication required for all users'],['Session timeout','Users automatically signed out after 15 minutes of inactivity'],['Password rules','Minimum 12 characters — must include numbers and symbols'],['Data encryption','All data encrypted in storage and in transit (TLS 1.3)']]},{title:'Privacy & Compliance',items:[['Health data standard','HIPAA Privacy Rule and Security Rule compliant'],['Activity logging','Every action logged and stored for minimum 6 years'],['Data principles','Estonian X-Road once-only data principle applied'],['Database','SQLite — local file, no external database server, zero cost']]}].forEach(sec=>{
+    const card=d('div','card');card.innerHTML=`<div class="card-title">${sec.title}</div><table style="width:100%;font-size:12px">${sec.items.map(([k,v])=>`<tr><td style="color:#888;padding:6px 0;width:140px;font-weight:500;vertical-align:top">${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+    two.appendChild(card);
+  });
+  c.appendChild(two);return c;
+}
+
+function buildBackup(){
+  const c=d('div','');c.appendChild(ph('Backup Status','Data backup health and history'));
+  c.appendChild(metrics([{v:'Today',l:'Last Backup',n:'08:29 this morning'},{v:'34',l:'Records Backed Up',n:'All data included'},{v:'100%',l:'Backup Success Rate',n:'Last 30 days'},{v:'30 days',l:'Retention Period',n:'Offsite encrypted storage'}]));
+  c.appendChild(banner('banner-ok','All backups are up to date. Data is encrypted with AES-256 and stored in a separate secure location.'));
+  return c;
+}
+
+function buildApiStatus(){
+  const c=d('div','');c.appendChild(ph('API & Connections','System connection health and performance'));
+  c.appendChild(banner('banner-ok','All systems running normally. No errors in the last 24 hours.'));
+  const card=d('div','card');card.innerHTML='<div class="card-title">Service status</div>';
+  [{name:'Main Application (Node.js + Express)',status:'Running',ms:'142ms',up:'99.9%'},{name:'Database (SQLite — local file)',status:'Running',ms:'2ms',up:'100%'},{name:'Authentication (JWT HS256 — local)',status:'Running',ms:'<1ms',up:'100%'},{name:'All 17 Validation Checks (in-process)',status:'Running',ms:'<5ms',up:'100%'},{name:'Security Certificate',status:'Valid',ms:'—',up:'Expires in 182 days'}].forEach(r=>{
+    const row=d('div','');row.style.cssText='display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:12px;flex-wrap:wrap';
+    row.innerHTML=`<span style="flex:1;font-weight:500;min-width:150px">${r.name}</span>${pill(r.status,'pill-green')}<span style="font-family:monospace;color:#888;font-size:11px;min-width:50px">${r.ms}</span><span style="color:#aaa;font-size:11px">${r.up}</span>`;
+    card.appendChild(row);
+  });
+  c.appendChild(card);return c;
+}
+
+function buildDbSchema(){
+  const c=d('div','');c.appendChild(ph('Database Structure','How study data is organised and stored'));
+  c.appendChild(banner('banner-info','This is a technical view. Each box is a data table. All data is stored locally in a single SQLite file (lmm.db) — no external database server needed.'));
+  const g=d('div','three-col');
+  [{name:'Participants',color:'var(--navy)',fields:['Participant ID (unique)','Biological sex','Age','Height & Weight','Study group','Enrolment date']},{name:'Body Measurements',color:'var(--teal)',fields:['Links to: Participant','Visit (Week 0/6/12)','Body fat %','Muscle mass kg','Muscle index (auto-calc)','Fat index (auto-calc)','Inclusion criteria met?']},{name:'Lab Results',color:'var(--purple)',fields:['Links to: Participant','Visit','Resting metabolic rate','Energy availability','Hormone levels','RED-S risk flag (auto)']},{name:'Hunger & Hormones',color:'var(--amber)',fields:['Links to: Participant','Visit','Leptin (fullness hormone)','Ghrelin (hunger hormone)','Satiety index (auto-calc)','Irisin (myokine)','Appetite scores']},{name:'Diet Records',color:'var(--red)',fields:['Links to: Participant','Visit','Daily calories','Protein per kg bodyweight','Protein per meal','Exercise calories burned']},{name:'Activity Log',color:'#444',fields:['Auto-recorded for all actions','Who accessed what','Date and time','Their IP address','Action type','Cannot be deleted — HIPAA']}].forEach(e=>{
+    const box=d('div','card');box.style.borderTop=`3px solid ${e.color}`;box.innerHTML=`<div style="font-size:12px;font-weight:700;color:${e.color};margin-bottom:8px">${e.name}</div>${e.fields.map(f=>`<div style="font-size:11px;color:#555;padding:2px 0;border-bottom:1px solid #f8f8f8">${f}</div>`).join('')}`;
+    g.appendChild(box);
+  });
+  c.appendChild(g);return c;
+}
+
+function buildDenied(){
+  const e=d('div','access-denied');
+  e.innerHTML=`<h2>You do not have access to this section</h2><p>Your role (${S.user.roleLabel}) does not include permission to view this page.</p><p>Contact the System Administrator if you believe you need access.</p><p style="font-size:11px;color:#aaa;margin-top:12px">This attempt has been recorded in the activity log.</p>`;
+  return e;
+}
+
+render();
+</script>
+</body>
+</html>
